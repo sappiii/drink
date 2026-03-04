@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Switch 2 / Switch 買取価格比較</title>
+<style>
+  :root { --red:#E60012; --dark:#1a1a1a; --gray:#555; --border:#ddd; --green:#1a8a2e; --blue:#0066cc; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:'Hiragino Sans','Meiryo',sans-serif; font-size:13px; background:#fff; color:var(--dark); }
+  h1 { background:var(--red); color:#fff; padding:10px 16px; font-size:16px; }
+  h1 span { font-size:12px; font-weight:normal; margin-left:10px; opacity:0.85; }
+  .filters { padding:8px 12px; background:#fafafa; border-bottom:1px solid var(--border); display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .filter-label { font-size:11px; color:var(--gray); margin-right:2px; }
+  .btn { padding:3px 10px; border:1px solid #aaa; background:#fff; border-radius:3px; cursor:pointer; font-size:12px; }
+  .btn.active { background:var(--red); color:#fff; border-color:var(--red); }
+  .btn.reset { color:#666; }
+  .stock-toggle { display:flex; align-items:center; gap:5px; font-size:12px; cursor:pointer; }
+  .shop-toggles { padding:6px 12px; font-size:11px; color:#666; display:flex; flex-wrap:wrap; gap:4px; align-items:center; border-bottom:1px solid #eee; }
+  .shop-toggle-btn { padding:2px 7px; border:1px solid #ccc; background:#fff; border-radius:3px; cursor:pointer; font-size:11px; }
+  .shop-toggle-btn.hidden-shop { background:#eee; color:#aaa; text-decoration:line-through; }
+  .legend { display:flex; gap:14px; flex-wrap:wrap; padding:6px 14px; font-size:11px; color:#666; background:#fafafa; border-bottom:1px solid #eee; }
+  .swatch { width:12px; height:12px; border:1px solid #ccc; display:inline-block; border-radius:2px; vertical-align:middle; }
+  .swatch.best { background:#fff3cd; }
+  .table-wrap { overflow-x:auto; }
+  table { border-collapse:collapse; width:100%; font-size:12px; white-space:nowrap; }
+  th { background:#333; color:#fff; padding:5px 6px; font-weight:normal; border:1px solid #555; position:sticky; top:0; z-index:10; text-align:center; }
+  th a { color:#9df; text-decoration:none; }
+  th small { display:block; font-size:10px; color:#aaa; }
+  td { padding:4px 6px; border:1px solid var(--border); text-align:center; }
+  tr:hover td { background:#fffde7 !important; }
+  td.model { font-weight:bold; text-align:left; min-width:70px; }
+  td.variant { text-align:left; min-width:180px; }
+  td.retail { color:var(--gray); }
+  td.profit.pos { color:var(--green); font-weight:bold; }
+  td.profit.neg { color:#c00; }
+  td.price.best { background:#fff3cd; font-weight:bold; }
+  td.price.zero { color:#bbb; }
+  td.stock-yes { color:var(--green); font-weight:bold; }
+  td.stock-no { color:#bbb; }
+  tr[data-model="switch2"] td.model { background:#fff0f0; }
+  tr[data-model="oled"]    td.model { background:#f0f0ff; }
+  tr[data-model="switch"]  td.model { background:#f0fff0; }
+  tr[data-model="lite"]    td.model { background:#fffff0; }
+  tr[data-model-start="1"] td { border-top:2px solid #aaa; }
+  tr.timestamps td { font-size:10px; color:#777; background:#fafafa; }
+  .notes { padding:10px 14px; font-size:11px; color:var(--gray); border-top:1px solid var(--border); line-height:1.8; }
+  .up { color:var(--green); font-size:10px; }
+  .down { color:#c00; font-size:10px; }
+</style>
+</head>
+<body>
+<h1>🎮 Switch 2 / Switch 買取価格比較<span>※価格は自動取得。実際の買取価格は各店でご確認ください。</span></h1>
+<div class="filters">
+  <div style="display:flex;gap:4px;align-items:center;">
+    <span class="filter-label">◆在庫ありのみ</span>
+    <label class="stock-toggle"><input type="checkbox" id="stockOnly" onchange="applyFilters()"></label>
+  </div>
+  <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;">
+    <span class="filter-label">機種：</span>
+    <button class="btn active" data-filter="all"     onclick="filterModel(this,'all')">すべて</button>
+    <button class="btn"        data-filter="switch2" onclick="filterModel(this,'switch2')">Switch 2</button>
+    <button class="btn"        data-filter="oled"    onclick="filterModel(this,'oled')">OLED</button>
+    <button class="btn"        data-filter="switch"  onclick="filterModel(this,'switch')">Switch</button>
+    <button class="btn"        data-filter="lite"    onclick="filterModel(this,'lite')">Lite</button>
+  </div>
+  <button class="btn reset" onclick="resetFilters()">初期状態に戻す</button>
+</div>
+<div class="shop-toggles">
+  <span style="margin-right:4px;">◆買取屋を非表示</span>
+  <button class="shop-toggle-btn" data-shop="mix"     onclick="toggleShop(this)">モバイルミックス</button>
+  <button class="shop-toggle-btn" data-shop="kaikyo"  onclick="toggleShop(this)">海峡通信</button>
+  <button class="shop-toggle-btn" data-shop="ichome"  onclick="toggleShop(this)">買取一丁目</button>
+  <button class="shop-toggle-btn" data-shop="homura"  onclick="toggleShop(this)">買取ホムラ</button>
+  <button class="shop-toggle-btn" data-shop="rudeya"  onclick="toggleShop(this)">買取ルデヤ</button>
+  <button class="shop-toggle-btn" data-shop="rakuen"  onclick="toggleShop(this)">買取楽園</button>
+  <button class="shop-toggle-btn" data-shop="wiki"    onclick="toggleShop(this)">買取WIKI</button>
+  <button class="shop-toggle-btn" data-shop="mobaste" onclick="toggleShop(this)">モバステ</button>
+  <button class="shop-toggle-btn" data-shop="mori"    onclick="toggleShop(this)">森森買取</button>
+  <button class="shop-toggle-btn" data-shop="shouten" onclick="toggleShop(this)">買取商店</button>
+  <button class="shop-toggle-btn" data-shop="kukan"   onclick="toggleShop(this)">空間ソムリエ</button>
+</div>
+<div class="legend">
+  <span><span class="swatch best"></span> 最高買取価格</span>
+  <span>差益 = 最高買取価格 − 任天堂定価</span>
+  <span>○ = 在庫あり　× = 在庫なし</span>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+  <th rowspan="2">機種</th>
+  <th rowspan="2">バリエーション</th>
+  <th rowspan="2">定価</th>
+  <th rowspan="2">差益<br><a href="#" onclick="sortByProfit();return false;">(利益順)</a></th>
+  <th data-shop="mix">    <a href="https://mobile-mix.jp/?category=7" target="_blank">MIX</a><br><small><a href="https://x.com/mobilemix2015" target="_blank">X(公式)</a></small></th>
+  <th data-shop="kaikyo"> <a href="https://www.mobile-ichiban.com/" target="_blank">海峡</a><br><small><a href="https://x.com/kensei0224" target="_blank">X(公式)</a></small></th>
+  <th data-shop="ichome"> <a href="https://www.1-chome.com/mobile" target="_blank">一丁目</a><br><small><a href="https://x.com/kaitori1chome" target="_blank">X(公式)</a></small></th>
+  <th data-shop="homura"> <a href="https://kaitori-homura.com/" target="_blank">ホムラ</a><br><small><a href="https://x.com/homuhomu_3150" target="_blank">X(公式)</a></small></th>
+  <th data-shop="rudeya"> <a href="https://kaitori-rudeya.com/" target="_blank">ルデヤ</a><br><small><a href="https://x.com/kaitorirudeya" target="_blank">X(公式)</a></small></th>
+  <th data-shop="rakuen"> <a href="https://www.keitairakuen.com/" target="_blank">楽園</a><br><small><a href="https://x.com/kaitorirakuen" target="_blank">X(公式)</a></small></th>
+  <th data-shop="wiki">   <a href="https://iphonekaitori.tokyo/" target="_blank">WIKI</a><br><small><a href="https://x.com/kaitoriwiki" target="_blank">X(公式)</a></small></th>
+  <th data-shop="mobaste"><a href="https://pastec.net/" target="_blank">モバステ</a></th>
+  <th data-shop="mori">   <a href="https://www.morimori-kaitori.jp/" target="_blank">森森</a><br><small><a href="https://x.com/morimorikaitori" target="_blank">X(1)</a>/<a href="https://x.com/howtomakeaname1" target="_blank">X(2)</a></small></th>
+  <th data-shop="shouten"><a href="https://www.kaitorishouten-co.jp/" target="_blank">商店</a><br><small><a href="https://x.com/kaitorishouten" target="_blank">X(公式)</a></small></th>
+  <th data-shop="kukan">  <a href="https://www.keitai-space.jp/kaitori1/" target="_blank">空間</a>/<a href="https://somurie-kaitori.com/" target="_blank">ソムリエ</a></th>
+  <th>マイニン<br>テンドー</th>
+  <th>ヨドバシ</th>
+  <th>ビック<br>カメラ</th>
+  <th>ヤマダ<br>電機</th>
+  <th>Amazon</th>
+</tr>
+<tr class="timestamps">
+  <td data-shop="mix">__TS_mix__</td>
+  <td data-shop="kaikyo">__TS_kaikyo__</td>
+  <td data-shop="ichome">__TS_ichome__</td>
+  <td data-shop="homura">__TS_homura__</td>
+  <td data-shop="rudeya">__TS_rudeya__</td>
+  <td data-shop="rakuen">__TS_rakuen__</td>
+  <td data-shop="wiki">__TS_wiki__</td>
+  <td data-shop="mobaste">__TS_mobaste__</td>
+  <td data-shop="mori">__TS_mori__</td>
+  <td data-shop="shouten">__TS_shouten__</td>
+  <td data-shop="kukan">__TS_kukan__</td>
+  <td colspan="5">ストア最終確認：__TS_store__</td>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+<div class="notes">
+  ※ このサイトの価格は自動取得の参考値です。実際の買取価格は店舗・状態・時期により異なります。<br>
+  ※ 「在庫」はNintendo公式ストア等の販売在庫（転売リサーチ用）です。<br>
+  ※ 最終更新：__TS_store__
+</div>
+<script>
+const SHOPS=['mix','kaikyo','ichome','homura','rudeya','rakuen','wiki','mobaste','mori','shouten','kukan'];
+const STORE_COLS=['マイニン','ヨドバシ','ビックカメラ','ヤマダ電機','Amazon'];
+const rows=__ROWS_JSON__;
+let currentModel='all',hiddenShops=new Set(),sortAsc=false;
+function renderTable(data){
+  const tbody=document.getElementById('tableBody');tbody.innerHTML='';
+  data.forEach(row=>{
+    const vals=SHOPS.map(s=>row.prices[s]||0),valid=vals.filter(p=>p>0);
+    const maxP=valid.length?Math.max(...valid):0,profit=maxP-row.retail;
+    const tr=document.createElement('tr');tr.dataset.model=row.model;
+    if(row.modelStart)tr.dataset.modelStart='1';
+    let html=`<td class="model">${row.label}</td><td class="variant">${row.variant}</td><td class="retail">${row.retail.toLocaleString()}</td>`;
+    html+=`<td class="profit ${profit>=0?'pos':'neg'}">${profit>=0?'+':''}${profit.toLocaleString()}</td>`;
+    SHOPS.forEach(s=>{
+      const p=row.prices[s]||0,d=(row.diff||{})[s]||0,isBest=p===maxP&&p>0;
+      const hidden=hiddenShops.has(s)?' style="display:none"':'';
+      let ds=d>0?` <span class="up">(+${d.toLocaleString()}↑)</span>`:d<0?` <span class="down">(${Math.abs(d).toLocaleString()}↓)</span>`:'';
+      html+=p===0?`<td class="price zero" data-shop="${s}"${hidden}>0</td>`:`<td class="price${isBest?' best':''}" data-shop="${s}"${hidden}>${p.toLocaleString()}${ds}</td>`;
+    });
+    (row.stock||[]).forEach((s,i)=>{html+=`<td class="${s==='○'?'stock-yes':s==='×'?'stock-no':''}" title="${STORE_COLS[i]}">${s}</td>`;});
+    tr.innerHTML=html;tbody.appendChild(tr);
+  });
+}
+function applyFilters(){
+  const so=document.getElementById('stockOnly').checked;
+  renderTable(rows.filter(r=>(currentModel==='all'||r.model===currentModel)&&(!so||(r.stock||[]).some(s=>s==='○'))));
+  hiddenShops.forEach(shop=>document.querySelectorAll(`[data-shop="${shop}"]`).forEach(el=>el.style.display='none'));
+}
+function filterModel(btn,model){currentModel=model;document.querySelectorAll('.btn[data-filter]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');applyFilters();}
+function resetFilters(){currentModel='all';document.getElementById('stockOnly').checked=false;hiddenShops.clear();document.querySelectorAll('.shop-toggle-btn').forEach(b=>b.classList.remove('hidden-shop'));document.querySelectorAll('.btn[data-filter]').forEach(b=>b.classList.remove('active'));document.querySelector('.btn[data-filter="all"]').classList.add('active');applyFilters();}
+function toggleShop(btn){const s=btn.dataset.shop;hiddenShops.has(s)?hiddenShops.delete(s):hiddenShops.add(s);btn.classList.toggle('hidden-shop');applyFilters();}
+function sortByProfit(){sortAsc=!sortAsc;const sorted=[...rows].sort((a,b)=>{const mA=Math.max(...SHOPS.map(s=>a.prices[s]||0).filter(p=>p>0),0),mB=Math.max(...SHOPS.map(s=>b.prices[s]||0).filter(p=>p>0),0);return sortAsc?(mA-a.retail)-(mB-b.retail):(mB-b.retail)-(mA-a.retail);});renderTable(sorted);}
+applyFilters();
+</script>
+</body>
+</html>
